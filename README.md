@@ -1,36 +1,200 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Prothom Analytica India Website
 
-## Getting Started
+Marketing website and insights platform for Prothom Analytica India, built with Next.js App Router.
 
-First, run the development server:
+The site includes:
+
+- homepage sections for the company and product story
+- About page
+- Contact page with working contact form
+- Insights listing page
+- Insight detail pages
+- Insight category pages
+- legal pages: Privacy, Terms, Cookie Policy
+- newsletter subscription flow in the footer
+
+## Tech Stack
+
+- Next.js 16
+- React 19
+- App Router
+- Tailwind package installed, but most UI is currently built with inline styles plus `app/globals.css`
+- Resend for contact and newsletter emails
+
+## Scripts
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run build
+npm run start
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Local Setup
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+1. Install dependencies:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+```
 
-## Learn More
+2. Create a `.env.local` file.
 
-To learn more about Next.js, take a look at the following resources:
+3. Add the required environment variables:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+RESEND_API_KEY=your_resend_api_key
+CONTACT_EMAIL=your_email@example.com
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+4. Start the development server:
 
-## Deploy on Vercel
+```bash
+npm run dev
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+5. Open `http://localhost:3000`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Project Structure
+
+```text
+app/
+	page.js                     Homepage
+	about/page.js               About page
+	contact/page.js             Contact page
+	insights/page.js            Insights listing page
+	insights/[slug]/page.js     Insight detail page
+	insights/category/[slug]/page.js   Insight category page
+	privacy/page.js             Privacy policy
+	terms/page.js               Terms page
+	cookies/page.js             Cookie policy
+	api/contact/route.js        Contact form API
+	api/subscribe/route.js      Newsletter subscribe API
+	layout.js                   Global metadata and root layout
+	globals.css                 Global styles and button classes
+
+components/sections/
+	Navbar.js
+	Hero.js
+	Philosophy.js
+	Problem.js
+	Flowchart.js
+	WhatWeBuild.js
+	HowWeWork.js
+	Insights.js
+	Contact.js
+	Footer.js
+	LegalLayout.js
+
+lib/
+	constants.js                Shared insights, categories, tags data
+
+public/
+	pai-logo.png
+	images/insights/            Insight cover images
+```
+
+## Main Edit Locations
+
+- Homepage section order: `app/page.js`
+- Navbar links: `components/sections/Navbar.js`
+- Homepage contact form UI: `components/sections/Contact.js`
+- Contact API email logic: `app/api/contact/route.js`
+- Footer newsletter UI: `components/sections/Footer.js`
+- Newsletter API logic: `app/api/subscribe/route.js`
+- Insights list data: `lib/constants.js`
+- Insight detail content: `app/insights/[slug]/page.js`
+- Global SEO defaults: `app/layout.js`
+- Page-specific SEO: each route file's `metadata` or `generateMetadata`
+
+## Insights Content Flow
+
+Insights are controlled in two places:
+
+1. `lib/constants.js`
+	 This controls the summary-level data used across cards and lists:
+	 - slug
+	 - title
+	 - summary
+	 - category
+	 - categorySlug
+	 - tags
+	 - author
+	 - readTime
+	 - publishedAt
+	 - cover
+	 - featured
+
+2. `app/insights/[slug]/page.js`
+	 This controls the full article body in the `articleContent` object:
+	 - intro
+	 - sections
+	 - closing
+
+If you add a new blog post, update both files.
+
+## Featured Images
+
+Insight cover images are stored in:
+
+```text
+public/images/insights/
+```
+
+Then the image path is assigned from `lib/constants.js` using the `cover` field, for example:
+
+```js
+cover: "/images/insights/your-image-name.png"
+```
+
+## SEO and Metadata
+
+- Site-wide default metadata: `app/layout.js`
+- About page metadata: `app/about/page.js`
+- Contact page metadata: `app/contact/page.js`
+- Insights listing metadata: `app/insights/page.js`
+- Category page metadata: `app/insights/category/[slug]/page.js`
+- Detail page metadata: `app/insights/[slug]/page.js`
+
+The detail page currently generates:
+
+- page title
+- page description
+- Open Graph title
+- Open Graph description
+- Open Graph image from `article.cover`
+
+## Forms
+
+There are two active form flows:
+
+1. Contact form
+	 - UI: `components/sections/Contact.js`
+	 - API: `app/api/contact/route.js`
+
+2. Newsletter subscribe form
+	 - UI: `components/sections/Footer.js`
+	 - API: `app/api/subscribe/route.js`
+
+Both currently use Resend.
+
+## Detailed Documentation
+
+For a full editor-friendly guide on:
+
+- what each page does
+- which file controls which section
+- how to edit blogs and insights
+- how to change cover images
+- how metadata and Open Graph fields work
+- how forms and APIs are connected
+
+read:
+
+- `PROJECT_GUIDE.md`
+
+## Notes
+
+- `components/sections/Products.js` exists in the repo but is not currently used by `app/page.js`.
+- This project relies heavily on inline styles. When editing UI, check both the component file and `app/globals.css`.
+- Next.js 16 route params are async in dynamic pages, so keep the current `await params` pattern when editing dynamic routes.
